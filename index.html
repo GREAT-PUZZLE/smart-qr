@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>앱 스토어 자동 연결</title>
+  <meta name="description" content="하나의 QR로 iOS/Android 스토어 자동 연결" />
+  <style>
+    :root { --bg:#0b1220; --fg:#eaf2ff; --muted:#8aa0c7; --btn:#1e90ff; }
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Pretendard,sans-serif;background:var(--bg);color:var(--fg);} 
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{width:min(680px,100%);background:#0f1a2e;border:1px solid #1f2b44;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.35);padding:28px}
+    h1{font-size:1.5rem;margin:0 0 8px}
+    p{color:var(--muted);line-height:1.6;margin:.5rem 0 1rem}
+    .btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+    a.btn{flex:1 1 220px;display:inline-flex;align-items:center;gap:10px;padding:14px 16px;border-radius:14px;text-decoration:none;background:var(--btn);color:white;font-weight:600;justify-content:center}
+    .small{font-size:.9rem;color:#9fb2d6}
+    code{background:#0b1629;padding:2px 6px;border-radius:6px;border:1px solid #1e2b46}
+  </style>
+  <script>
+    // ★ 입력만 바꾸면 동작합니다 ★
+    const ANDROID_URL = "https://play.google.com/store/apps/details?id=com.gp.greatpuzzle"; // 예: com.greatpuzzle.ecospot
+    const IOS_URL     = "https://apps.apple.com/kr/app/ecospot/id6496064807"; // 예: id1234567890
+    const DESKTOP_FALLBACK = ""; // 데스크톱 자동이동 비활성 (버튼만 노출) // PC접속 시 보여줄 안내/랜딩(선택)
+
+    function detectOS() {
+      const ua = navigator.userAgent || navigator.vendor || window.opera;
+      const isAndroid = /android/i.test(ua);
+      // iPadOS 13+는 Mac처럼 보일 수 있어 터치 여부도 확인
+      const isIOS = /iphone|ipod|ipad/i.test(ua) || (/(Macintosh);/i.test(ua) && 'ontouchend' in document);
+      return isAndroid ? 'android' : (isIOS ? 'ios' : 'desktop');
+    }
+
+    function go() {
+      const os = detectOS();
+      if (os === 'android') {
+        location.replace(ANDROID_URL);
+      } else if (os === 'ios') {
+        location.replace(IOS_URL);
+      } else {
+        // 데스크톱: 버튼 노출 + 선택적 자동이동(지연)
+        const auto = document.getElementById('auto');
+        auto.textContent = '3초 후 소개 페이지로 이동합니다…';
+        setTimeout(() => {
+          if (DESKTOP_FALLBACK) location.href = DESKTOP_FALLBACK;
+        }, 3000);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', go);
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>앱으로 연결 중…</h1>
+      <p id="auto">모바일 환경에서는 앱 스토어로 자동 연결됩니다. 연결이 되지 않으면 아래 버튼을 눌러주세요.</p>
+      <div class="btns">
+        <a class="btn" id="btn-android" href="#" onclick="location.href=ANDROID_URL">Android 앱 열기</a>
+        <a class="btn" id="btn-ios" href="#" onclick="location.href=IOS_URL">iOS 앱 열기</a>
+      </div>
+      <p class="small">관리자 팁: 이 파일을 GitHub Pages/Vercel/Netlify/Cloudflare Pages에 업로드하고, 배포된 URL로 QR을 생성하세요.<br/>
+      예) <code>https://your-domain.com/app</code></p>
+    </div>
+  </div>
+</body>
+</html>
